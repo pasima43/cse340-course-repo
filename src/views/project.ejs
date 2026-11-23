@@ -13,7 +13,11 @@
   <p>Location: <%= projectDetails.location %></p>
   <p>Description: <%= projectDetails.description %></p>
 
-  <p><a href="/edit-project/<%= projectDetails.project_id %>">Edit this project</a></p>
-  <p><a href="/assign-categories/<%= projectDetails.project_id %>">Edit Categories</a></p>
+  <% if (user && user.role_name === 'admin') { %>
+    <p><a href="/edit-project/<%= projectDetails.project_id %>">Edit this project</a></p>
+  <% } %>
+  <% if (user && user.role_name === 'admin') { %>
+    <p><a href="/assign-categories/<%= projectDetails.project_id %>">Edit Categories</a></p>
+  <% } %>
 </main>
 <%- include('partials/footer') %>
