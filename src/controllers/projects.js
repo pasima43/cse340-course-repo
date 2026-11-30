@@ -5,6 +5,11 @@ import {
   updateProject,
 } from "../models/projects.js";
 import { getAllOrganizations } from "../models/organizations.js";
+import {
+  addVolunteer,
+  removeVolunteer,
+  isUserVolunteer,
+} from "../models/volunteers.js";
 import { body, validationResult } from "express-validator";
 
 const showProjectsPage = async (req, res) => {
@@ -50,7 +55,12 @@ const showProjectDetailsPage = async (req, res) => {
   const projectDetails = await getProjectDetails(projectId);
   const title = "Project Details";
 
-  res.render("project", { title, projectDetails });
+  let isVolunteer = false;
+  if (req.session.user) {
+    isVolunteer = await isUserVolunteer(req.session.user.user_id, projectId);
+  }
+
+  res.render("project", { title, projectDetails, isVolunteer });
 };
 
 const showNewProjectForm = async (req, res) => {
@@ -112,6 +122,29 @@ const processEditProjectForm = async (req, res) => {
   res.redirect(`/project/${projectId}`);
 };
 
+const processVolunteer = async (req, res) => {
+  const projectId = req.params.projectId;
+
+  await addVolunteer(req.session.user.user_id, projectId);
+
+  req.flash("success", "You are now volunteering for this project!");
+  res.redirect(`/project/${projectId}`);
+};
+
+const processRemoveVolunteer = async (req, res) => {
+  const projectId = req.params.projectId;
+
+  await removeVolunteer(req.session.user.user_id, projectId);
+
+  req.flash("success", "You have been removed from this project.");
+
+  if (req.body.returnTo === "dashboard") {
+    return res.redirect("/dashboard");
+  }
+
+  res.redirect(`/project/${projectId}`);
+};
+
 export {
   showProjectsPage,
   showProjectDetailsPage,
@@ -120,4 +153,6 @@ export {
   showEditProjectForm,
   processEditProjectForm,
   projectValidation,
+  processVolunteer,
+  processRemoveVolunteer,
 };

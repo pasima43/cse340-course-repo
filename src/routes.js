@@ -18,6 +18,8 @@ import {
   showEditProjectForm,
   processEditProjectForm,
   projectValidation,
+  processVolunteer,
+  processRemoveVolunteer,
 } from "./controllers/projects.js";
 import {
   showCategoriesPage,
@@ -118,6 +120,10 @@ router.get("/logout", processLogout);
 
 // Protected dashboard route
 router.get("/dashboard", requireLogin, showDashboard);
+
+// Volunteer routes (logged-in users only)
+router.post("/volunteer/:projectId", requireLogin, processVolunteer);
+router.post("/unvolunteer/:projectId", requireLogin, processRemoveVolunteer);
 
 // Admin-only users page
 router.get("/users", requireRole("admin"), showUsersPage);
